@@ -1,0 +1,36 @@
+SELECT 
+    CASE 
+        -- 1시간 이상 걸린 경우
+        WHEN (CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 86400 >= 3600 THEN 
+            TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 24) || '시간 ' ||
+            MOD(TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 24 * 60), 60) || '분 ' ||
+            MOD(TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 86400), 60) || '초'
+        -- 1분 이상 걸린 경우
+        WHEN (CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 86400 >= 60 THEN 
+            TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 24 * 60) || '분 ' ||
+            MOD(TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 86400), 60) || '초'
+        -- 1분 미만(초 단위만 있는 경우)
+        ELSE 
+            TRUNC((CAST(end_dt AS DATE) - CAST(start_dt AS DATE)) * 86400) || '초'
+    END AS elapsed_time
+FROM your_table_name;
+
+
+
+
+SELECT 
+    CASE 
+        -- 1시간 이상
+        WHEN EXTRACT(HOUR FROM (end_dt - start_dt)) > 0 THEN 
+            EXTRACT(HOUR FROM (end_dt - start_dt)) || '시간 ' ||
+            EXTRACT(MINUTE FROM (end_dt - start_dt)) || '분 ' ||
+            TRUNC(EXTRACT(SECOND FROM (end_dt - start_dt))) || '초'
+        -- 1분 이상
+        WHEN EXTRACT(MINUTE FROM (end_dt - start_dt)) > 0 THEN 
+            EXTRACT(MINUTE FROM (end_dt - start_dt)) || '분 ' ||
+            TRUNC(EXTRACT(SECOND FROM (end_dt - start_dt))) || '초'
+        -- 1분 미만
+        ELSE 
+            TRUNC(EXTRACT(SECOND FROM (end_dt - start_dt))) || '초'
+    END AS elapsed_time
+FROM your_table_name;
